@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S&M Pools">
+<meta name="theme-color" content="#004C54">
+<title>S&M Pools</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --eg: #004C54;
+    --eg-mid: #006A74;
+    --eg-light: #00868F;
+    --silver: #A5ACAF;
+    --silver-light: #d0d5d7;
+    --black: #050d0d;
+    --accent: #ACC0C6;
+    --danger: #e05c5c;
+    --warn: #f0a500;
+    --ok: #3ecf8e;
+    --white: #ffffff;
+    --card-bg: rgba(255,255,255,0.07);
+    --card-border: rgba(165,172,175,0.25);
+    --text-main: #ffffff;
+    --text-sub: rgba(190,205,208,0.65);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: linear-gradient(160deg, #010c0d 0%, #002428 35%, #004C54 70%, #006A74 100%);
+    min-height: 100vh;
+    color: var(--text-main);
+    overflow-x: hidden;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(circle, rgba(165,172,175,0.035) 1px, transparent 1px);
+    background-size: 26px 26px;
+    pointer-events: none; z-index: 0;
+  }
+  .app-shell {
+    max-width: 430px; margin: 0 auto;
+    min-height: 100vh; display: flex;
+    flex-direction: column; position: relative; z-index: 1;
+  }
+
+  /* HEADER */
+  .app-header { padding: 52px 20px 8px; text-align: center; }
+  .app-header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.2rem; letter-spacing: 6px; line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, var(--silver-light) 55%, var(--silver) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 2px 10px rgba(0,0,0,0.6));
+  }
+  .header-tagline {
+    font-size: 0.68rem; color: var(--accent);
+    letter-spacing: 2.5px; text-transform: uppercase; margin-top: 5px;
+  }
+  .eagles-bar {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--eg-light), var(--silver), var(--eg-light), transparent);
+    margin: 10px 50px 0; border-radius: 2px;
+  }
+
+  /* FUN FACT */
+  .fun-fact-banner {
+    margin: 12px 16px 0;
+    background: linear-gradient(135deg, rgba(0,106,116,0.55), rgba(0,76,84,0.35));
+    border: 1px solid rgba(165,172,175,0.2);
+    border-radius: 16px; padding: 12px 14px;
+    backdrop-filter: blur(10px);
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .fun-fact-banner:active { border-color: var(--silver); }
+  .fun-fact-emoji { font-size: 1.7rem; flex-shrink: 0; margin-top: 1px; }
+  .fun-fact-label {
+    font-size: 0.58rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 3px;
+  }
+  .fun-fact-text { font-size: 0.8rem; line-height: 1.45; color: rgba(255,255,255,0.88); }
+  .fun-fact-tap { font-size: 0.6rem; color: var(--text-sub); margin-top: 4px; }
+
+  /* TABS */
+  .tab-bar { display: flex; gap: 8px; padding: 12px 16px 10px; }
+  .tab-btn {
+    flex: 1; padding: 10px 0; border-radius: 30px;
+    border: 1.5px solid var(--card-border); background: var(--card-bg);
+    color: var(--text-sub); font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 600; letter-spacing: 0.5px;
+    cursor: pointer; transition: all 0.2s; backdrop-filter: blur(8px);
+  }
+  .tab-btn.active {
+    background: var(--eg-light); color: white; border-color: var(--eg-light);
+    box-shadow: 0 4px 16px rgba(0,134,143,0.4);
+  }
+
+  /* SCREENS */
+  .screen { display: none; padding: 0 16px 100px; }
+  .screen.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card-bg); border: 1px solid var(--card-border);
+    border-radius: 20px; backdrop-filter: blur(12px);
+    padding: 18px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem;
+    letter-spacing: 2px; color: var(--accent); margin-bottom: 14px;
+  }
+
+  /* POOL BADGE + GALLON ADJUSTER */
+  .pool-badge {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(0,0,0,0.3); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 14px;
+    border: 1px solid rgba(165,172,175,0.12); gap: 10px;
+  }
+  .gal-label { font-size: 0.6rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 5px; }
+  .gallon-adjuster { display: flex; align-items: center; gap: 7px; }
+  .gallon-adjuster input {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(165,172,175,0.35);
+    border-radius: 8px; color: white; font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 700; width: 88px; padding: 5px 8px; text-align: center;
+  }
+  .gallon-adjuster input:focus { outline: none; border-color: var(--eg-light); }
+  .gal-unit { font-size: 0.7rem; color: var(--text-sub); }
+  .gal-spin {
+    background: var(--eg-mid); border: none; border-radius: 50%;
+    width: 28px; height: 28px; font-size: 1rem; color: white;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .gal-spin:active { background: var(--eg); }
+  .temp-badge { text-align: right; }
+  .temp-badge .t-label { font-size: 0.6rem; color: var(--text-sub); letter-spacing: 1px; margin-bottom: 3px; }
+  .temp-badge .t-val { font-size: 1.1rem; font-weight: 700; }
+
+  /* CHEM GRID */
+  .chem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chem-tile {
+    background: rgba(0,0,0,0.22); border-radius: 16px; padding: 13px 11px;
+    position: relative; overflow: hidden; border: 1px solid rgba(165,172,175,0.08);
+  }
+  .chem-label { font-size: 0.66rem; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .chem-input-row { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+  .chem-input-row input {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px; color: white; font-family: 'DM Sans', sans-serif;
+    font-size: 1.3rem; font-weight: 700; width: 100%; padding: 6px 8px; text-align: center;
+  }
+  .chem-input-row input:focus { outline: none; border-color: var(--eg-light); }
+  .spin-btn {
+    background: var(--eg-mid); border: none; border-radius: 50%;
+    width: 30px; height: 30px; font-size: 1.2rem; color: white;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .spin-btn:active { background: var(--eg); }
+  .chem-range { font-size: 0.6rem; color: var(--text-sub); }
+  .status-dot {
+    position: absolute; top: 10px; right: 10px; width: 9px; height: 9px;
+    border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok);
+  }
+  .status-dot.warn { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+  .status-dot.danger { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+
+  /* LSI */
+  .lsi-bar-wrap {
+    position: relative; height: 28px; border-radius: 14px; overflow: hidden; margin: 8px 0 4px;
+    background: linear-gradient(to right, #e05c5c 0%, #f0a500 28%, #3ecf8e 44%, #3ecf8e 66%, #f0a500 82%, #e05c6e 100%);
+  }
+  .lsi-marker {
+    position: absolute; top: 50%; transform: translate(-50%,-50%);
+    width: 18px; height: 18px; background: white; border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    transition: left 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .lsi-labels { display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--text-sub); }
+  .lsi-value { text-align: center; font-size: 1.6rem; font-family: 'Bebas Neue', sans-serif; letter-spacing: 2px; margin-top: 6px; }
+  .lsi-status { text-align: center; font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+
+  /* SALT */
+  .salt-section { display: flex; align-items: center; gap: 12px; }
+  .salt-meter { flex-shrink: 0; width: 70px; height: 70px; position: relative; }
+  .salt-meter svg { width: 100%; height: 100%; }
+  .salt-meter-text { position: absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; font-size:0.65rem; font-weight:600; line-height:1.2; }
+  .salt-meter-val { font-size: 1rem; font-family: 'Bebas Neue', sans-serif; }
+
+  /* RECS */
+  .rec-list { list-style: none; }
+  .rec-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(165,172,175,0.1); font-size: 0.84rem; line-height: 1.4; }
+  .rec-item:last-child { border-bottom: none; }
+  .rec-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+  .rec-text strong { display: block; font-size: 0.72rem; color: var(--accent); margin-bottom: 2px; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  /* BTN */
+  .btn-primary {
+    width: 100%; padding: 16px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, var(--eg-light), var(--eg));
+    color: white; font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.2rem; letter-spacing: 2px; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0,106,116,0.5);
+    transition: transform 0.15s; margin-top: 8px;
+    border: 1px solid rgba(165,172,175,0.2);
+  }
+  .btn-primary:active { transform: scale(0.98); box-shadow: none; }
+
+  /* LOG */
+  .log-entry {
+    background: rgba(0,0,0,0.22); border-radius: 16px; padding: 14px; margin-bottom: 10px;
+    border: 1px solid rgba(165,172,175,0.12); border-left: 3px solid var(--eg-light);
+  }
+  .log-entry-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .log-date { font-size: 0.72rem; color: var(--accent); font-weight: 600; }
+  .log-lsi-badge { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; background: var(--ok); color: #000; }
+  .log-lsi-badge.warn { background: var(--warn); color: #000; }
+  .log-lsi-badge.danger { background: var(--danger); color: #fff; }
+  .log-values { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; }
+  .log-val-box { text-align: center; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 6px 4px; }
+  .log-val-label { font-size: 0.58rem; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; }
+  .log-val-num { font-size: 0.88rem; font-weight: 600; margin-top: 1px; }
+  .log-val-num.out { color: var(--warn); }
+  .log-delete { background: none; border: none; color: rgba(255,255,255,0.22); font-size: 1rem; cursor: pointer; }
+  .empty-log { text-align: center; padding: 50px 20px; color: var(--text-sub); }
+  .empty-log .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-log p { font-size: 0.88rem; line-height: 1.6; }
+
+  /* TIPS */
+  .tip-section-title { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; color: var(--accent); margin: 20px 0 10px; }
+  .tip-card { background: rgba(0,0,0,0.22); border: 1px solid rgba(165,172,175,0.12); border-radius: 14px; padding: 14px; margin-bottom: 8px; font-size: 0.83rem; line-height: 1.55; }
+  .tip-card strong { color: var(--accent); display: block; margin-bottom: 4px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--eg); border: 1px solid var(--silver);
+    color: white; padding: 10px 22px; border-radius: 30px;
+    font-size: 0.82rem; font-weight: 600; z-index: 999;
+    opacity: 0; transition: opacity 0.3s; white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; }
+
+  /* NAV */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 430px;
+    background: rgba(2,8,8,0.95); backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(165,172,175,0.12);
+    display: flex; padding: 8px 0 20px; z-index: 100;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 3px; padding: 6px 0; cursor: pointer; opacity: 0.42;
+    transition: opacity 0.2s; border: none; background: none; color: white;
+  }
+  .nav-item.active { opacity: 1; }
+  .nav-icon { font-size: 1.4rem; }
+  .nav-label { font-size: 0.58rem; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="app-header">
+    <h1>S&amp;M POOLS</h1>
+    <div class="header-tagline">Taylor K-2006C · T-15 Salt Cell</div>
+    <div class="eagles-bar"></div>
+  </div>
+
+  <!-- FUN FACT -->
+  <div class="fun-fact-banner" onclick="nextFact()">
+    <div class="fun-fact-emoji" id="fact-emoji">🦅</div>
+    <div class="fun-fact-content">
+      <div class="fun-fact-label">Pool Fun Fact</div>
+      <div class="fun-fact-text" id="fact-text"></div>
+      <div class="fun-fact-tap">Tap for a new one</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showScreen('calc')">Calculator</button>
+    <button class="tab-btn" onclick="showScreen('log')">Logbook</button>
+    <button class="tab-btn" onclick="showScreen('tips')">Reference</button>
+  </div>
+
+  <!-- CALCULATOR -->
+  <div id="screen-calc" class="screen active">
+
+    <div class="pool-badge">
+      <div>
+        <div class="gal-label">Pool Volume</div>
+        <div class="gallon-adjuster">
+          <button class="gal-spin" onclick="spinGal(-500)">−</button>
+          <input type="number" id="inp-gal" value="35000" step="500" min="1000" max="200000" oninput="update()">
+          <button class="gal-spin" onclick="spinGal(500)">+</button>
+          <span class="gal-unit">gallons</span>
+        </div>
+      </div>
+      <div class="temp-badge">
+        <div class="t-label">Water Temp</div>
+        <div class="t-val" id="badge-temp">80°F</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Current Readings</div>
+      <div class="chem-grid">
+        <div class="chem-tile"><div class="status-dot" id="dot-ph"></div>
+          <div class="chem-label">pH</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('ph',-0.1)">−</button>
+            <input type="number" id="inp-ph" value="7.4" step="0.1" min="6.8" max="8.2" oninput="update()">
+            <button class="spin-btn" onclick="spin('ph',0.1)">+</button>
+          </div>
+          <div class="chem-range">Ideal: 7.4–7.6</div>
+        </div>
+        <div class="chem-tile"><div class="status-dot" id="dot-cl"></div>
+          <div class="chem-label">Free Cl (ppm)</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('cl',-0.2)">−</button>
+            <input type="number" id="inp-cl" value="3.0" step="0.2" min="0" max="10" oninput="update()">
+            <button class="spin-btn" onclick="spin('cl',0.2)">+</button>
+          </div>
+          <div class="chem-range">Ideal: 2–4 ppm</div>
+        </div>
+        <div class="chem-tile"><div class="status-dot" id="dot-ta"></div>
+          <div class="chem-label">TA (ppm)</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('ta',-10)">−</button>
+            <input type="number" id="inp-ta" value="90" step="10" min="0" max="300" oninput="update()">
+            <button class="spin-btn" onclick="spin('ta',10)">+</button>
+          </div>
+          <div class="chem-range">Ideal: 80–120 ppm</div>
+        </div>
+        <div class="chem-tile"><div class="status-dot" id="dot-ch"></div>
+          <div class="chem-label">Hardness CH (ppm)</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('ch',-10)">−</button>
+            <input type="number" id="inp-ch" value="250" step="10" min="0" max="800" oninput="update()">
+            <button class="spin-btn" onclick="spin('ch',10)">+</button>
+          </div>
+          <div class="chem-range">Ideal: 200–400 ppm</div>
+        </div>
+        <div class="chem-tile"><div class="status-dot" id="dot-cya"></div>
+          <div class="chem-label">CYA (ppm)</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('cya',-10)">−</button>
+            <input type="number" id="inp-cya" value="40" step="10" min="0" max="100" oninput="update()">
+            <button class="spin-btn" onclick="spin('cya',10)">+</button>
+          </div>
+          <div class="chem-range">Ideal: 70–80 (SWG)</div>
+        </div>
+        <div class="chem-tile"><div class="status-dot" id="dot-salt"></div>
+          <div class="chem-label">Salt (ppm)</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('salt',-50)">−</button>
+            <input type="number" id="inp-salt" value="3200" step="50" min="0" max="5000" oninput="update()">
+            <button class="spin-btn" onclick="spin('salt',50)">+</button>
+          </div>
+          <div class="chem-range">T-15 Ideal: 3000–3500</div>
+        </div>
+        <div class="chem-tile"><div class="status-dot" id="dot-ccl"></div>
+          <div class="chem-label">Comb. Cl (ppm)</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('ccl',-0.2)">−</button>
+            <input type="number" id="inp-ccl" value="0.0" step="0.2" min="0" max="5" oninput="update()">
+            <button class="spin-btn" onclick="spin('ccl',0.2)">+</button>
+          </div>
+          <div class="chem-range">Ideal: 0–0.5 ppm</div>
+        </div>
+        <div class="chem-tile">
+          <div class="chem-label">Water Temp (°F)</div>
+          <div class="chem-input-row">
+            <button class="spin-btn" onclick="spin('temp',-1)">−</button>
+            <input type="number" id="inp-temp" value="80" step="1" min="32" max="110" oninput="update()">
+            <button class="spin-btn" onclick="spin('temp',1)">+</button>
+          </div>
+          <div class="chem-range">Used for LSI calc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Langelier Saturation Index</div>
+      <div class="lsi-bar-wrap"><div class="lsi-marker" id="lsi-marker"></div></div>
+      <div class="lsi-labels"><span>−0.5 Corrosive</span><span>Balanced</span><span>+0.5 Scale</span></div>
+      <div class="lsi-value" id="lsi-val">0.02</div>
+      <div class="lsi-status" id="lsi-status">✅ Balanced</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">T-15 Salt Cell Status</div>
+      <div class="salt-section">
+        <div class="salt-meter">
+          <svg viewBox="0 0 70 70">
+            <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+            <circle id="salt-arc" cx="35" cy="35" r="28" fill="none" stroke="#3ecf8e" stroke-width="6"
+              stroke-dasharray="175.93" stroke-dashoffset="44" stroke-linecap="round" transform="rotate(-90 35 35)"/>
+          </svg>
+          <div class="salt-meter-text">
+            <div class="salt-meter-val" id="salt-pct">74%</div>
+            <div style="font-size:0.54rem;color:var(--text-sub)">of ideal</div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div id="salt-status-text" style="font-size:0.88rem;font-weight:600;margin-bottom:4px"></div>
+          <div id="salt-rec" style="font-size:0.78rem;color:var(--text-sub);line-height:1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dosing Recommendations</div>
+      <ul class="rec-list" id="rec-list">
+        <li class="rec-item"><span class="rec-icon">✅</span><span class="rec-text">All levels look good!</span></li>
+      </ul>
+    </div>
+
+    <button class="btn-primary" onclick="saveToLog()">💾 Save to Logbook</button>
+  </div>
+
+  <!-- LOG -->
+  <div id="screen-log" class="screen">
+    <div class="card" style="margin-top:0">
+      <div class="card-title">Chemical History</div>
+      <div id="log-container">
+        <div class="empty-log"><div class="icon">📋</div><p>No entries yet.<br>Take a reading and tap<br><strong>Save to Logbook</strong>.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REFERENCE -->
+  <div id="screen-tips" class="screen">
+    <div class="tip-section-title">Taylor K-2006C Testing Order</div>
+    <div class="tip-card"><strong>1. Free Chlorine</strong>Use the FAS-DPD test first — most sensitive to sunlight. Test in shade within 30 sec of collecting the sample.</div>
+    <div class="tip-card"><strong>2. Combined Chlorine (CC)</strong>Difference between Total Cl and Free Cl. Above 0.5 ppm = consider shocking.</div>
+    <div class="tip-card"><strong>3. pH</strong>Use phenol red indicator. Read within 10 seconds. High CC can cause falsely low pH readings.</div>
+    <div class="tip-card"><strong>4. Total Alkalinity</strong>Use sulfuric acid titrant to endpoint. TA stabilizes pH swings.</div>
+    <div class="tip-card"><strong>5. Calcium Hardness</strong>Low CH is corrosive to plaster; high CH causes cloudy water and scale buildup.</div>
+    <div class="tip-card"><strong>6. CYA (Stabilizer)</strong>Turbidimetric test. For salt pools target 70–80 ppm — protects chlorine from UV degradation.</div>
+    <div class="tip-card"><strong>7. Salt</strong>T-15 ideal: 3000–3500 ppm. Cell efficiency drops below 2800 ppm.</div>
+
+    <div class="tip-section-title">T-15 Salt Cell Tips</div>
+    <div class="tip-card"><strong>Inspect Every 3 Months</strong>Check for scale on titanium plates. Clean with diluted muriatic acid (1:10 ratio) if needed.</div>
+    <div class="tip-card"><strong>Flow Rate Matters</strong>Pump must run 4–6+ hrs/day. Low flow triggers "no flow" shutdown errors.</div>
+    <div class="tip-card"><strong>Salt Doesn't Deplete — Water Does</strong>Only add salt after splashout, backwash, or rain dilution.</div>
+
+    <div class="tip-section-title">Shocking Your Pool</div>
+    <div class="tip-card"><strong>Breakpoint Chlorination</strong>Dose to 10× your CC reading to destroy combined chlorine. Use liquid chlorine or cal-hypo — not the salt cell — for true shocking.</div>
+
+    <div class="tip-section-title">Quick Dose Guide</div>
+    <div class="tip-card" id="dose-guide">Adjust gallons in the Calculator tab to update this guide.</div>
+  </div>
+
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-calc" onclick="showScreen('calc')">
+    <span class="nav-icon">🧪</span><span class="nav-label">Test</span>
+  </button>
+  <button class="nav-item" id="nav-log" onclick="showScreen('log')">
+    <span class="nav-icon">📋</span><span class="nav-label">Log</span>
+  </button>
+  <button class="nav-item" id="nav-tips" onclick="showScreen('tips')">
+    <span class="nav-icon">📖</span><span class="nav-label">Reference</span>
+  </button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+let log = JSON.parse(localStorage.getItem('smPoolLog') || '[]');
+
+const FACTS = [
+  {e:'🦅', t:'The Eagles won Super Bowl LII in 2018. Your pool chemistry should also be championship-level. Fly Eagles Fly! 🏆'},
+  {e:'💦', t:'The average backyard pool loses about 1,000 gallons a month just from evaporation — your pool is slowly ghosting you.'},
+  {e:'🧂', t:'Salt water pools aren\'t chlorine-free — they\'re chlorine factories! Your T-15 cell converts salt into chlorine via electrolysis.'},
+  {e:'☀️', t:'Without CYA stabilizer, UV rays can destroy 50% of your free chlorine in just 17 minutes on a sunny day. Sunscreen for your pool!'},
+  {e:'🦠', t:'A single sneeze can release up to 40,000 droplets. Good thing your chlorine kills 99.9% of bacteria within seconds.'},
+  {e:'🌡️', t:'For every 10°F rise in water temperature, your chlorine demand roughly doubles. Hot summer = thirsty pool.'},
+  {e:'🌊', t:'The world\'s largest swimming pool in Chile is 20 acres. Your pool is cozier — and a lot easier to balance.'},
+  {e:'🧪', t:'pH stands for "potential of hydrogen." A 1-unit pH change = 10× difference in acidity. Tiny numbers, big consequences.'},
+  {e:'🏊', t:'Michael Phelps trained by swimming up to 50 miles a week. That\'s roughly 1,400 laps of your average backyard pool.'},
+  {e:'💡', t:'Your T-15 salt cell only generates chlorine when water is flowing. Longer pump runtime = more free chlorine, no chemicals needed.'},
+  {e:'🪣', t:'It takes about 29 lbs of pool salt to raise a 35,000-gallon pool by 100 ppm. That\'s one heavy bag of "seasoning."'},
+  {e:'🦈', t:'Sharks can detect blood at 1 part per million in water. Your chlorine at 3 ppm? Significantly more powerful than a shark\'s nose.'},
+];
+let factIdx = Math.floor(Math.random() * FACTS.length);
+function showFact() {
+  document.getElementById('fact-emoji').textContent = FACTS[factIdx].e;
+  document.getElementById('fact-text').textContent = FACTS[factIdx].t;
+}
+function nextFact() { factIdx = (factIdx + 1) % FACTS.length; showFact(); }
+showFact();
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+  document.querySelectorAll('.tab-btn')[['calc','log','tips'].indexOf(id)].classList.add('active');
+  if (id === 'log') renderLog();
+  if (id === 'tips') updateDoseGuide();
+}
+
+function getGal() { return parseFloat(document.getElementById('inp-gal').value) || 35000; }
+
+function spin(id, delta) {
+  const el = document.getElementById('inp-' + id);
+  let v = parseFloat(el.value) + delta;
+  v = Math.max(parseFloat(el.min), Math.min(parseFloat(el.max), parseFloat(v.toFixed(2))));
+  el.value = v; update();
+}
+function spinGal(delta) {
+  const el = document.getElementById('inp-gal');
+  el.value = Math.max(1000, Math.min(200000, parseFloat(el.value) + delta));
+  update();
+}
+
+function setDot(id, val, lo, hi, dlo, dhi) {
+  const d = document.getElementById('dot-' + id); if (!d) return;
+  let c = '';
+  if (dlo !== undefined && val < dlo) c = 'danger';
+  else if (dhi !== undefined && val > dhi) c = 'danger';
+  else if (val < lo || val > hi) c = 'warn';
+  d.className = 'status-dot' + (c ? ' ' + c : '');
+}
+
+function calcLSI(ph, temp, ta, ch) {
+  const T = [[32,0.0],[37,0.1],[46,0.2],[53,0.3],[60,0.4],[66,0.5],[76,0.6],[84,0.7],[94,0.8],[105,0.9]];
+  let tf = 0.7;
+  for (let i = 0; i < T.length-1; i++) {
+    if (temp >= T[i][0] && temp < T[i+1][0])
+      tf = T[i][1] + (temp-T[i][0])/(T[i+1][0]-T[i][0])*(T[i+1][1]-T[i][1]);
+  }
+  const pHs = 9.3 - tf - (Math.log10(ch+1)*0.9+0.1) - (Math.log10(ta+1)*0.55) + Math.log10(ta)*0.4;
+  return parseFloat((ph - pHs).toFixed(2));
+}
+
+function update() {
+  const ph   = parseFloat(document.getElementById('inp-ph').value)   || 7.4;
+  const cl   = parseFloat(document.getElementById('inp-cl').value)   || 0;
+  const ta   = parseFloat(document.getElementById('inp-ta').value)   || 90;
+  const ch   = parseFloat(document.getElementById('inp-ch').value)   || 250;
+  const cya  = parseFloat(document.getElementById('inp-cya').value)  || 40;
+  const salt = parseFloat(document.getElementById('inp-salt').value) || 3200;
+  const ccl  = parseFloat(document.getElementById('inp-ccl').value)  || 0;
+  const temp = parseFloat(document.getElementById('inp-temp').value) || 80;
+  const GAL  = getGal();
+
+  document.getElementById('badge-temp').textContent = temp + '°F';
+  setDot('ph', ph, 7.4,7.6, 7.0,8.0);
+  setDot('cl', cl, 2,4, 1,8);
+  setDot('ta', ta, 80,120, 50,200);
+  setDot('ch', ch, 200,400, 100,600);
+  setDot('cya', cya, 70,80, 30,90);
+  setDot('salt', salt, 3000,3500, 2700,4500);
+  setDot('ccl', ccl, 0,0.5, undefined,1);
+
+  const lsi = calcLSI(ph, temp, ta, ch);
+  document.getElementById('lsi-val').textContent = lsi.toFixed(2);
+  document.getElementById('lsi-marker').style.left = (Math.min(1,Math.max(0,(lsi+0.5)))*100)+'%';
+  const lsiEl = document.getElementById('lsi-status');
+  if      (lsi < -0.3) { lsiEl.textContent='⚠️ Corrosive — raise pH or TA'; lsiEl.style.color='#e05c5c'; }
+  else if (lsi >  0.3) { lsiEl.textContent='⚠️ Scale forming — lower pH';   lsiEl.style.color='#e05c6e'; }
+  else if (lsi < -0.1) { lsiEl.textContent='🟡 Slightly corrosive';          lsiEl.style.color='#f0a500'; }
+  else if (lsi >  0.1) { lsiEl.textContent='🟡 Slightly scaling';            lsiEl.style.color='#f0a500'; }
+  else                 { lsiEl.textContent='✅ Balanced';                     lsiEl.style.color='#3ecf8e'; }
+
+  const sP = Math.round(Math.min(100, salt/3250*100));
+  const circ = 2*Math.PI*28;
+  const arc = document.getElementById('salt-arc');
+  arc.setAttribute('stroke-dasharray', circ.toFixed(2));
+  arc.setAttribute('stroke-dashoffset', (circ - circ*Math.min(sP,100)/100).toFixed(2));
+  arc.setAttribute('stroke', salt<2800?'#e05c5c':salt>3800?'#f0a500':'#3ecf8e');
+  document.getElementById('salt-pct').textContent = sP + '%';
+  const ss = document.getElementById('salt-status-text'), sr = document.getElementById('salt-rec');
+  if (salt < 2800) {
+    ss.textContent = '❌ Low Salt';
+    sr.textContent = `Add ~${((3200-salt)*GAL*0.0000083).toFixed(0)} lbs of pool salt to reach 3200 ppm.`;
+  } else if (salt > 3800) {
+    ss.textContent = '⚠️ High Salt'; sr.textContent = 'Dilute with fresh water to avoid cell shutdown.';
+  } else {
+    ss.textContent = '✅ Salt Level Good'; sr.textContent = 'T-15 operating in ideal range (3000–3500 ppm).';
+  }
+
+  const recs = [];
+  if (ph < 7.4) recs.push({i:'🧪',t:'Low pH',d:`Add ~${((7.5-ph)/0.2*20*GAL/10000).toFixed(0)} oz soda ash. Re-test in 4 hrs.`});
+  else if (ph > 7.6) recs.push({i:'🧪',t:'High pH',d:`Add ~${((ph-7.5)/0.2*1.5*GAL/10000).toFixed(1)} lbs dry acid. Circulate 1 hr.`});
+  if (cl < 2) recs.push({i:'🟡',t:'Low Free Chlorine',d:'Boost T-15 to 100% or add liquid chlorine.'});
+  else if (cl > 5) recs.push({i:'⚠️',t:'High Free Chlorine',d:'Reduce cell output. Sunlight will bring it down.'});
+  if (ccl > 0.5) recs.push({i:'💥',t:'High Combined Chlorine',d:`Shock to ${(ccl*10).toFixed(1)} ppm free Cl for breakpoint chlorination.`});
+  if (ta < 80) recs.push({i:'📈',t:'Low Alkalinity',d:`Add ~${((80-ta)/10*4.5*GAL/10000).toFixed(1)} lbs sodium bicarbonate.`});
+  else if (ta > 120) recs.push({i:'📉',t:'High Alkalinity',d:'Lower with dry acid. Aerate to degas CO2 first.'});
+  if (ch < 200) recs.push({i:'🪨',t:'Low Calcium Hardness',d:`Add ~${((200-ch)/10*3.5*GAL/10000).toFixed(1)} lbs calcium chloride.`});
+  else if (ch > 400) recs.push({i:'⚠️',t:'High Calcium Hardness',d:'Partial drain/refill or use a sequestrant.'});
+  if (cya < 70) recs.push({i:'☀️',t:'Low CYA (Stabilizer)',d:`Add ~${((70-cya)/10*2.3*GAL/10000).toFixed(1)} lbs cyanuric acid in skimmer sock.`});
+  else if (cya > 80) recs.push({i:'⚠️',t:'High CYA',d:'Drain & refill a portion of pool to dilute.'});
+
+  document.getElementById('rec-list').innerHTML = recs.length === 0
+    ? '<li class="rec-item"><span class="rec-icon">🦅</span><span class="rec-text">All levels look good! Nothing to add today.</span></li>'
+    : recs.map(r=>`<li class="rec-item"><span class="rec-icon">${r.i}</span><span class="rec-text"><strong>${r.t}</strong>${r.d}</span></li>`).join('');
+}
+
+function updateDoseGuide() {
+  const g = getGal();
+  document.getElementById('dose-guide').innerHTML =
+    `<strong>Dose guide for your ${g.toLocaleString()} gal pool</strong>` +
+    `Raise pH 0.2 units: ~${(20*g/10000).toFixed(0)} oz soda ash<br>` +
+    `Lower pH 0.2 units: ~${(1.5*g/10000).toFixed(1)} lbs dry acid<br>` +
+    `Raise TA 10 ppm: ~${(4.5*g/10000).toFixed(1)} lbs sodium bicarb<br>` +
+    `Raise CH 10 ppm: ~${(3.5*g/10000).toFixed(1)} lbs calcium chloride<br>` +
+    `Raise CYA 10 ppm: ~${(2.3*g/10000).toFixed(1)} lbs stabilizer<br>` +
+    `Raise Salt 100 ppm: ~${(g*0.0000083*100).toFixed(0)} lbs pool salt`;
+}
+
+function saveToLog() {
+  log.unshift({
+    date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    gal: getGal(),
+    ph:   parseFloat(document.getElementById('inp-ph').value),
+    cl:   parseFloat(document.getElementById('inp-cl').value),
+    ta:   parseFloat(document.getElementById('inp-ta').value),
+    ch:   parseFloat(document.getElementById('inp-ch').value),
+    cya:  parseFloat(document.getElementById('inp-cya').value),
+    salt: parseFloat(document.getElementById('inp-salt').value),
+    ccl:  parseFloat(document.getElementById('inp-ccl').value),
+    temp: parseFloat(document.getElementById('inp-temp').value),
+    lsi:  calcLSI(parseFloat(document.getElementById('inp-ph').value),parseFloat(document.getElementById('inp-temp').value),parseFloat(document.getElementById('inp-ta').value),parseFloat(document.getElementById('inp-ch').value))
+  });
+  localStorage.setItem('smPoolLog', JSON.stringify(log));
+  showToast('🦅 Saved to logbook!');
+}
+
+function renderLog() {
+  const c = document.getElementById('log-container');
+  if (!log.length) { c.innerHTML='<div class="empty-log"><div class="icon">📋</div><p>No entries yet.<br>Take a reading and tap<br><strong>Save to Logbook</strong>.</p></div>'; return; }
+  c.innerHTML = log.map((e,i)=>`
+    <div class="log-entry">
+      <div class="log-entry-header">
+        <span class="log-date">${e.date}${e.gal?' · '+e.gal.toLocaleString()+' gal':''}</span>
+        <span class="log-lsi-badge ${Math.abs(e.lsi)<0.1?'':Math.abs(e.lsi)<0.3?'warn':'danger'}">LSI ${e.lsi}</span>
+        <button class="log-delete" onclick="deleteLog(${i})">🗑</button>
+      </div>
+      <div class="log-values">
+        <div class="log-val-box"><div class="log-val-label">pH</div><div class="log-val-num ${e.ph<7.4||e.ph>7.6?'out':''}">${e.ph}</div></div>
+        <div class="log-val-box"><div class="log-val-label">Cl</div><div class="log-val-num ${e.cl<2||e.cl>4?'out':''}">${e.cl}</div></div>
+        <div class="log-val-box"><div class="log-val-label">TA</div><div class="log-val-num ${e.ta<80||e.ta>120?'out':''}">${e.ta}</div></div>
+        <div class="log-val-box"><div class="log-val-label">CH</div><div class="log-val-num">${e.ch}</div></div>
+        <div class="log-val-box"><div class="log-val-label">CYA</div><div class="log-val-num">${e.cya}</div></div>
+        <div class="log-val-box"><div class="log-val-label">Salt</div><div class="log-val-num ${e.salt<3000||e.salt>3500?'out':''}">${e.salt}</div></div>
+        <div class="log-val-box"><div class="log-val-label">CC</div><div class="log-val-num">${e.ccl}</div></div>
+        <div class="log-val-box"><div class="log-val-label">Temp</div><div class="log-val-num">${e.temp}°</div></div>
+      </div>
+    </div>`).join('');
+}
+
+function deleteLog(i) { log.splice(i,1); localStorage.setItem('smPoolLog',JSON.stringify(log)); renderLog(); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+update();
+</script>
+</body>
+</html>
